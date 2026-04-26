@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Brûlée — Artisan Café</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--cream:#F7F2E8;--warm-white:#FDFBF6;--espresso:#2C1A0E;--mocha:#5C3A1E;--caramel:#C4843A;--gold:#D4A853;--sage:#8A9E7E;--dark-bg:#1A0F08;--card-bg:#F0E9DA}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--warm-white);color:var(--espresso);overflow-x:hidden}
+
+/* cursor – desktop only */
+.cursor,.cursor-ring{pointer-events:none;position:fixed;top:0;left:0;z-index:9999;display:none}
+@media(hover:hover){
+  body{cursor:none}
+  .cursor{display:block;width:12px;height:12px;background:var(--caramel);border-radius:50%;mix-blend-mode:multiply}
+  .cursor-ring{display:block;width:36px;height:36px;border:1.5px solid var(--caramel);border-radius:50%;z-index:9998;opacity:.5;transition:width .2s,height .2s}
+  a,button{cursor:none}
+}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:1.4rem 3rem;transition:all .4s}
+nav.scrolled{background:rgba(253,251,246,.96);backdrop-filter:blur(20px);padding:1rem 3rem;box-shadow:0 1px 0 rgba(44,26,14,.08)}
+.logo{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:300;letter-spacing:.12em;color:var(--espresso);text-decoration:none}
+.logo span{color:var(--caramel);font-style:italic}
+.nav-links{display:flex;gap:2.2rem;list-style:none}
+.nav-links a{font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:var(--mocha);text-decoration:none;font-weight:500;position:relative;padding-bottom:2px;transition:color .3s}
+.nav-links a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:1px;background:var(--caramel);transition:width .3s}
+.nav-links a:hover{color:var(--caramel)}
+.nav-links a:hover::after{width:100%}
+.nav-cta{background:var(--espresso)!important;color:var(--cream)!important;padding:.5rem 1.3rem!important;border-radius:2px}
+.nav-cta:hover{background:var(--caramel)!important}
+.nav-cta::after{display:none!important}
+
+/* hamburger */
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;padding:4px;z-index:300;-webkit-tap-highlight-color:transparent}
+.hamburger span{display:block;width:24px;height:2px;background:var(--cream);border-radius:2px;transition:all .3s}
+nav.scrolled .hamburger span{background:var(--espresso)}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mobile-menu{display:none;position:fixed;inset:0;background:var(--dark-bg);z-index:250;flex-direction:column;align-items:center;justify-content:center;gap:2rem}
+.mobile-menu.open{display:flex}
+.mobile-menu a{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;color:var(--cream);text-decoration:none;letter-spacing:.08em;transition:color .3s}
+.mobile-menu a:hover{color:var(--caramel)}
+.m-cta{background:var(--caramel);padding:.7rem 2.2rem;border-radius:2px;font-size:1.2rem!important}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.hero-left{background:var(--dark-bg);display:flex;flex-direction:column;justify-content:center;padding:8rem 4.5rem 6rem;position:relative;overflow:hidden}
+.hero-left::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 80%,rgba(196,132,58,.15),transparent 60%)}
+.hero-tag{font-size:.67rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:1.4rem;display:flex;align-items:center;gap:.8rem;opacity:0;transform:translateY(20px);animation:fadeUp .8s ease .2s forwards}
+.hero-tag::before{content:'';width:2rem;height:1px;background:var(--gold)}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.8rem,5vw,5rem);font-weight:300;line-height:1.08;color:var(--cream);opacity:0;transform:translateY(30px);animation:fadeUp .9s ease .4s forwards}
+.hero-title em{color:var(--caramel);font-style:italic}
+.hero-sub{margin-top:1.4rem;font-size:.88rem;color:rgba(247,242,232,.55);line-height:1.85;max-width:340px;opacity:0;transform:translateY(20px);animation:fadeUp .9s ease .6s forwards}
+.hero-actions{margin-top:2.8rem;display:flex;gap:1rem;flex-wrap:wrap;opacity:0;transform:translateY(20px);animation:fadeUp .9s ease .8s forwards}
+.btn-primary{background:var(--caramel);color:white;padding:.85rem 2rem;border:none;border-radius:2px;font-family:'DM Sans',sans-serif;font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;display:inline-block;transition:background .3s,transform .2s}
+.btn-primary:hover{background:var(--gold);transform:translateY(-2px)}
+.btn-ghost{background:transparent;color:var(--cream);padding:.85rem 2rem;border:1px solid rgba(247,242,232,.25);border-radius:2px;font-family:'DM Sans',sans-serif;font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;display:inline-block;transition:border-color .3s,color .3s}
+.btn-ghost:hover{border-color:var(--caramel);color:var(--caramel)}
+.hero-right{position:relative;overflow:hidden;background:#2a1a10}
+.hero-img{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1000&q=85') center/cover;transform:scale(1.1);transition:transform 8s ease;filter:sepia(10%) brightness(.85)}
+.hero-img.loaded{transform:scale(1)}
+.hero-right::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(26,15,8,.4),transparent 55%)}
+.hero-badge{position:absolute;bottom:2.5rem;right:2.5rem;z-index:2;width:88px;height:88px;border:1px solid rgba(212,168,83,.5);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:spin 20s linear infinite}
+.hero-badge-text{font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);text-align:center;line-height:1.7}
+.scroll-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;color:rgba(247,242,232,.4);z-index:2;animation:bounce 2s ease-in-out infinite}
+.scroll-hint span{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase}
+.scroll-line{width:1px;height:36px;background:linear-gradient(to bottom,transparent,rgba(212,168,83,.5))}
+
+/* ── MARQUEE ── */
+.marquee-wrap{background:var(--espresso);padding:.9rem 0;overflow:hidden}
+.marquee-track{display:flex;white-space:nowrap;animation:marquee 30s linear infinite}
+.marquee-item{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--gold);padding:0 2rem;letter-spacing:.1em;font-style:italic;display:flex;align-items:center;gap:2rem}
+.marquee-dot{width:4px;height:4px;background:var(--caramel);border-radius:50%;flex-shrink:0}
+
+/* ── ABOUT ── */
+.about{display:grid;grid-template-columns:1fr 1fr;min-height:80vh;overflow:hidden}
+.about-img{overflow:hidden;min-height:400px}
+.about-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s ease}
+.about-img:hover img{transform:scale(1.04)}
+.about-content{background:var(--card-bg);padding:5.5rem 4.5rem;display:flex;flex-direction:column;justify-content:center}
+.section-tag{font-size:.67rem;letter-spacing:.25em;text-transform:uppercase;color:var(--caramel);margin-bottom:1.1rem;display:flex;align-items:center;gap:.8rem}
+.section-tag::before{content:'';width:1.5rem;height:1px;background:var(--caramel)}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,3.5vw,3rem);font-weight:300;line-height:1.18;color:var(--espresso);margin-bottom:1.4rem}
+.section-title em{color:var(--mocha);font-style:italic}
+.body-text{font-size:.9rem;line-height:1.9;color:#5a4030;margin-bottom:.9rem}
+.about-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:2.5rem;padding-top:2.5rem;border-top:1px solid rgba(44,26,14,.1)}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:300;color:var(--caramel);line-height:1}
+.stat-label{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mocha);margin-top:.25rem}
+
+/* ── MENU ── */
+.menu-section{padding:7rem 3rem;background:var(--warm-white)}
+.menu-header{text-align:center;margin-bottom:3.5rem}
+.menu-tabs{display:flex;justify-content:center;gap:.5rem;margin-bottom:3.5rem;flex-wrap:wrap;padding:0 1rem}
+.tab-btn{padding:.55rem 1.6rem;border:1px solid rgba(44,26,14,.2);background:transparent;border-radius:100px;font-family:'DM Sans',sans-serif;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mocha);transition:all .3s;-webkit-tap-highlight-color:transparent}
+.tab-btn:hover{border-color:var(--caramel);color:var(--caramel)}
+.tab-btn.active{background:var(--espresso);border-color:var(--espresso);color:var(--cream)}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.4rem;max-width:1100px;margin:0 auto}
+.menu-panel{display:none}
+.menu-panel.active{display:grid}
+.menu-card{background:white;border:1px solid rgba(44,26,14,.06);border-radius:6px;overflow:hidden;transition:transform .4s,box-shadow .4s}
+.menu-card:hover{transform:translateY(-6px);box-shadow:0 20px 50px rgba(44,26,14,.1)}
+.menu-card-img{height:190px;overflow:hidden;position:relative;background:#e8ddd0}
+.menu-card-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s;display:block}
+.menu-card:hover .menu-card-img img{transform:scale(1.08)}
+.menu-badge{position:absolute;top:.9rem;left:.9rem;background:var(--caramel);color:white;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;padding:.28rem .65rem;border-radius:100px}
+.menu-card-body{padding:1.3rem}
+.item-name{font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:400;color:var(--espresso);margin-bottom:.35rem}
+.item-desc{font-size:.78rem;color:#8a7060;line-height:1.7;margin-bottom:.9rem}
+.card-footer{display:flex;align-items:center;justify-content:space-between}
+.item-price{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--caramel);font-weight:600}
+.add-btn{width:34px;height:34px;border-radius:50%;background:var(--espresso);color:white;border:none;font-size:1.2rem;display:flex;align-items:center;justify-content:center;transition:background .3s,transform .2s;flex-shrink:0}
+.add-btn:hover{background:var(--caramel);transform:rotate(90deg)}
+
+/* ── SPECIALS ── */
+.specials{background:var(--espresso);padding:7rem 3rem;position:relative;overflow:hidden}
+.specials::before{content:'TODAY';position:absolute;right:-2rem;top:50%;transform:translateY(-50%) rotate(90deg);font-family:'Cormorant Garamond',serif;font-size:9rem;font-weight:300;color:rgba(255,255,255,.03);letter-spacing:.2em;white-space:nowrap;pointer-events:none}
+.specials-inner{max-width:1100px;margin:0 auto}
+.specials-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:1.3rem;margin-top:2.5rem}
+.sp-featured{background:rgba(255,255,255,.04);border:1px solid rgba(212,168,83,.2);border-radius:6px;overflow:hidden}
+.sp-featured-img{height:260px;overflow:hidden;position:relative}
+.sp-featured-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+.sp-featured:hover .sp-featured-img img{transform:scale(1.05)}
+.sp-featured-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(26,15,8,.55),transparent 50%)}
+.sp-body{padding:1.4rem}
+.sp-label{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.45rem}
+.sp-name{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--cream);font-weight:300;margin-bottom:.45rem}
+.sp-desc{font-size:.8rem;color:rgba(247,242,232,.5);line-height:1.7}
+.sp-price{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--gold);margin-top:.9rem}
+.sp-small{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:6px;padding:1.3rem;display:flex;flex-direction:column;justify-content:space-between;transition:border-color .3s}
+.sp-small:hover{border-color:rgba(212,168,83,.3)}
+.sp-small-img{height:120px;overflow:hidden;border-radius:4px;margin-bottom:1rem}
+.sp-small-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.sp-small:hover .sp-small-img img{transform:scale(1.06)}
+.sp-small-name{font-family:'Cormorant Garamond',serif;font-size:1.15rem;color:var(--cream);font-weight:300;margin-bottom:.4rem}
+.sp-small-desc{font-size:.76rem;color:rgba(247,242,232,.45);line-height:1.6}
+.title-light{color:var(--cream)}
+.tag-light{color:var(--gold)}
+.tag-light::before{background:var(--gold)}
+
+/* ── GALLERY ── */
+.gallery-strip{display:grid;grid-template-columns:repeat(5,1fr);height:280px;overflow:hidden}
+.gallery-item{overflow:hidden;position:relative}
+.gallery-item img{width:100%;height:100%;object-fit:cover;transition:transform .6s,filter .4s;filter:saturate(.8);display:block}
+.gallery-item:hover img{transform:scale(1.1);filter:saturate(1.1)}
+
+/* ── HOURS ── */
+.hours-bar{background:var(--cream);padding:2.8rem 3rem;display:flex;align-items:center;justify-content:center;gap:5rem;flex-wrap:wrap;border-top:1px solid rgba(44,26,14,.08);border-bottom:1px solid rgba(44,26,14,.08)}
+.hours-item{text-align:center}
+.hours-day{font-size:.67rem;letter-spacing:.15em;text-transform:uppercase;color:var(--caramel)}
+.hours-time{font-family:'Cormorant Garamond',serif;font-size:1.25rem;color:var(--espresso);margin-top:.2rem}
+
+/* ── TESTIMONIALS ── */
+.testimonials{padding:6rem 3rem;background:white;text-align:center}
+.testi-header{margin-bottom:3rem}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;max-width:1000px;margin:0 auto}
+.testi-card{background:var(--card-bg);border-radius:6px;padding:2rem 1.8rem;text-align:left;position:relative}
+.testi-card::before{content:'\201C';font-family:'Cormorant Garamond',serif;font-size:4rem;color:var(--caramel);line-height:1;position:absolute;top:.5rem;left:1.2rem;opacity:.3}
+.testi-text{font-size:.87rem;line-height:1.85;color:#5a4030;margin-bottom:1.2rem;padding-top:1rem}
+.testi-author{display:flex;align-items:center;gap:.8rem}
+.testi-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.testi-name{font-weight:500;font-size:.85rem;color:var(--espresso)}
+.testi-stars{font-size:.75rem;color:var(--gold);letter-spacing:.05em}
+
+/* ── RESERVE ── */
+.reserve{display:grid;grid-template-columns:1fr 1fr;min-height:70vh}
+.reserve-img{overflow:hidden;min-height:350px}
+.reserve-img img{width:100%;height:100%;object-fit:cover;display:block}
+.reserve-content{background:var(--card-bg);padding:5.5rem 4rem;display:flex;flex-direction:column;justify-content:center}
+.reserve-form{margin-top:2rem;display:flex;flex-direction:column;gap:.9rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.form-group{display:flex;flex-direction:column;gap:.35rem}
+.form-group label{font-size:.67rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mocha);font-weight:500}
+.form-group input,.form-group select{border:1px solid rgba(44,26,14,.15);background:white;padding:.72rem .95rem;border-radius:2px;font-family:'DM Sans',sans-serif;font-size:.87rem;color:var(--espresso);outline:none;transition:border-color .3s;-webkit-appearance:none;appearance:none}
+.form-group input:focus,.form-group select:focus{border-color:var(--caramel)}
+.btn-submit{background:var(--espresso);color:var(--cream);border:none;padding:.95rem;font-family:'DM Sans',sans-serif;font-size:.76rem;letter-spacing:.15em;text-transform:uppercase;border-radius:2px;transition:background .3s;margin-top:.4rem}
+.btn-submit:hover{background:var(--caramel)}
+
+/* ── FOOTER ── */
+footer{background:var(--dark-bg);color:rgba(247,242,232,.6);padding:4rem 3rem}
+.footer-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3.5rem}
+.footer-logo{font-family:'Cormorant Garamond',serif;font-size:1.7rem;color:var(--cream);font-weight:300;letter-spacing:.1em;margin-bottom:.9rem;display:block}
+.footer-logo span{color:var(--caramel);font-style:italic}
+.footer-desc{font-size:.8rem;line-height:1.8;max-width:250px}
+.footer-col-title{font-size:.63rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:1.1rem;font-weight:500}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:.55rem}
+.footer-links a{color:rgba(247,242,232,.5);text-decoration:none;font-size:.8rem;transition:color .3s}
+.footer-links a:hover{color:var(--caramel)}
+.footer-bottom{max-width:1100px;margin:2.5rem auto 0;padding-top:2rem;border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-between;align-items:center;font-size:.73rem;flex-wrap:wrap;gap:.5rem}
+
+/* ── CART ── */
+.cart-indicator{position:fixed;bottom:1.5rem;right:1.5rem;z-index:150;background:var(--caramel);color:white;border-radius:100px;padding:.75rem 1.4rem;display:flex;align-items:center;gap:.65rem;box-shadow:0 8px 30px rgba(196,132,58,.4);transform:translateY(100px);opacity:0;transition:all .4s cubic-bezier(.34,1.56,.64,1);font-size:.8rem;font-weight:500}
+.cart-indicator.visible{transform:translateY(0);opacity:1}
+.cart-count{background:white;color:var(--caramel);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.73rem;font-weight:700}
+
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-40px);transition:opacity .8s ease,transform .8s ease}
+.reveal-left.visible{opacity:1;transform:translateX(0)}
+.reveal-right{opacity:0;transform:translateX(40px);transition:opacity .8s ease,transform .8s ease}
+.reveal-right.visible{opacity:1;transform:translateX(0)}
+
+/* ── KEYFRAMES ── */
+@keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-8px)}}
+
+/* ══════════ TABLET ══════════ */
+@media(max-width:900px){
+  .specials-grid{grid-template-columns:1fr 1fr}
+  .sp-featured{grid-column:1/-1}
+  .sp-featured-img{height:220px}
+  .testi-grid{grid-template-columns:1fr 1fr}
+  .footer-inner{grid-template-columns:1fr 1fr;gap:2rem}
+}
+
+/* ══════════ MOBILE ══════════ */
+@media(max-width:768px){
+  /* nav */
+  nav{padding:1rem 1.3rem}
+  nav.scrolled{padding:.85rem 1.3rem}
+  .nav-links{display:none}
+  .hamburger{display:flex}
+
+  /* hero stack */
+  .hero{grid-template-columns:1fr;min-height:100svh}
+  .hero-left{padding:6rem 1.5rem 2.5rem;min-height:55vh;justify-content:flex-end;position:relative}
+  /* subtle dark overlay so text is readable */
+  .hero-left::after{content:'';position:absolute;inset:0;background:rgba(26,15,8,.55);pointer-events:none}
+  /* hero bg image behind overlay on mobile */
+  .hero-left{background:url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=80') center/cover var(--dark-bg)}
+  .hero-tag,.hero-title,.hero-sub,.hero-actions{position:relative;z-index:1}
+  .hero-title{font-size:clamp(2.2rem,9vw,3.2rem)}
+  .hero-sub{max-width:100%}
+  .hero-right{height:46vw;min-height:200px}
+  .hero-badge{width:68px;height:68px;bottom:1rem;right:1rem}
+  .hero-badge-text{font-size:.46rem}
+  .scroll-hint{display:none}
+
+  /* about */
+  .about{grid-template-columns:1fr}
+  .about-img{min-height:240px;order:-1}
+  .about-content{padding:3rem 1.5rem}
+  .about-stats{gap:1rem}
+
+  /* menu */
+  .menu-section{padding:4.5rem 1.3rem}
+  .menu-grid{grid-template-columns:repeat(2,1fr);gap:1rem}
+  .menu-card-img{height:160px}
+
+  /* specials */
+  .specials{padding:4.5rem 1.3rem}
+  .specials-grid{grid-template-columns:1fr}
+  .sp-featured-img{height:190px}
+
+  /* gallery */
+  .gallery-strip{grid-template-columns:repeat(3,1fr);height:170px}
+  .gallery-item:nth-child(n+4){display:none}
+
+  /* hours */
+  .hours-bar{gap:1.6rem;padding:2rem 1.3rem}
+
+  /* testimonials */
+  .testimonials{padding:4rem 1.3rem}
+  .testi-grid{grid-template-columns:1fr}
+
+  /* reserve */
+  .reserve{grid-template-columns:1fr}
+  .reserve-img{height:220px;min-height:0}
+  .reserve-content{padding:3rem 1.5rem}
+  .form-row{grid-template-columns:1fr}
+
+  /* footer */
+  .footer-inner{grid-template-columns:1fr 1fr;gap:1.8rem}
+  footer{padding:3rem 1.3rem}
+  .footer-desc{max-width:100%}
+}
+
+/* ══════════ SMALL PHONES ══════════ */
+@media(max-width:480px){
+  .hero-title{font-size:2.1rem}
+  .hero-actions{flex-direction:column}
+  .btn-primary,.btn-ghost{text-align:center;width:100%}
+  .menu-grid{grid-template-columns:1fr}
+  .about-stats{grid-template-columns:repeat(3,1fr);gap:.5rem}
+  .stat-num{font-size:1.8rem}
+  .gallery-strip{grid-template-columns:repeat(2,1fr);height:140px}
+  .gallery-item:nth-child(n+3){display:none}
+  .hours-bar{flex-direction:column;gap:1.2rem}
+  .footer-inner{grid-template-columns:1fr}
+  .footer-bottom{flex-direction:column;gap:.4rem;text-align:center}
+  .testi-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <a href="#" class="logo">Brûl<span>ée</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">Our Story</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#specials">Specials</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#reserve" class="nav-cta">Reserve a Table</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" class="m-link">Our Story</a>
+  <a href="#menu" class="m-link">Menu</a>
+  <a href="#specials" class="m-link">Specials</a>
+  <a href="#testimonials" class="m-link">Reviews</a>
+  <a href="#reserve" class="m-link m-cta">Reserve a Table</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">Est. 2018 · Artisan Café · Nashik</div>
+    <h1 class="hero-title">Where every cup<br>tells a <em>story</em></h1>
+    <p class="hero-sub">Handcrafted beverages and seasonal bites made with intention — sourced from farms that care as deeply as we do.</p>
+    <div class="hero-actions">
+      <a href="#menu" class="btn-primary">Explore Menu</a>
+      <a href="#reserve" class="btn-ghost">Book a Table</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-img" id="heroImg"></div>
+    <div class="hero-badge"><div class="hero-badge-text">Award<br>Winning<br>★ ★ ★</div></div>
+    <div class="scroll-hint"><span>Scroll</span><div class="scroll-line"></div></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">Single Origin Espresso<div class="marquee-dot"></div></div>
+    <div class="marquee-item">Seasonal Pastries<div class="marquee-dot"></div></div>
+    <div class="marquee-item">Cold Brew &amp; Nitro<div class="marquee-dot"></div></div>
+    <div class="marquee-item">Farm-to-Table Brunch<div class="marquee-dot"></div></div>
+    <div class="marquee-item">Specialty Teas<div class="marquee-dot"></div></div>
+    <div class="marquee-item">Vegan Options<div class="marquee-dot"></div></div>
+    <div class="marquee-item">Single Origin Espresso<div class="marquee-dot"></div></div>
+    <div class="marquee-item">Seasonal Pastries<div class="marquee-dot"></div></div>
+    <div class="marquee-item">Cold Brew &amp; Nitro<div class="marquee-dot"></div></div>
+    <div class="marquee-item">Farm-to-Table Brunch<div class="marquee-dot"></div></div>
+    <div class="marquee-item">Specialty Teas<div class="marquee-dot"></div></div>
+    <div class="marquee-item">Vegan Options<div class="marquee-dot"></div></div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-img reveal-left">
+    <img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=900&q=85" alt="Barista crafting coffee" loading="lazy">
+  </div>
+  <div class="about-content">
+    <div class="section-tag reveal">Our Philosophy</div>
+    <h2 class="section-title reveal">Crafted with <em>patience</em>,<br>served with love</h2>
+    <p class="body-text reveal">Every bean is sourced directly from smallholder farms across Ethiopia, Colombia and Guatemala. We believe the best cup honours the entire journey from soil to saucer.</p>
+    <p class="body-text reveal">Our baristas train for months to perfect their craft. We never rush a pour, never compromise on quality — and we always smile.</p>
+    <div class="about-stats">
+      <div class="reveal"><div class="stat-num">12+</div><div class="stat-label">Origin coffees</div></div>
+      <div class="reveal"><div class="stat-num">4.9</div><div class="stat-label">Avg rating</div></div>
+      <div class="reveal"><div class="stat-num">6yr</div><div class="stat-label">In business</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="menu-section" id="menu">
+  <div class="menu-header">
+    <div class="section-tag reveal" style="justify-content:center">What we serve</div>
+    <h2 class="section-title reveal" style="text-align:center">Our <em>Menu</em></h2>
+  </div>
+  <div class="menu-tabs">
+    <button class="tab-btn active" data-tab="coffee">Coffee</button>
+    <button class="tab-btn" data-tab="tea">Tea &amp; Drinks</button>
+    <button class="tab-btn" data-tab="food">Food</button>
+    <button class="tab-btn" data-tab="pastry">Pastries</button>
+  </div>
+
+  <!-- COFFEE -->
+  <div class="menu-panel active" id="tab-coffee">
+    <div class="menu-grid">
+      <div class="menu-card reveal">
+        <div class="menu-card-img"><img src="https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?w=500&q=80" alt="Single Origin Espresso" loading="lazy"><span class="menu-badge">Bestseller</span></div>
+        <div class="menu-card-body"><div class="item-name">Single Origin Espresso</div><div class="item-desc">Ethiopian Yirgacheffe, 18g dose at 9 bars. Notes of blueberry, jasmine and dark chocolate.</div><div class="card-footer"><span class="item-price">₹180</span><button class="add-btn" onclick="addToCart(this)">+</button></div></div>
+      </div>
+      <div class="menu-card reveal">
+        <div class="menu-card-img"><img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=500&q=80" alt="Signature Latte" loading="lazy"></div>
+        <div class="menu-card-body"><div class="item-name">Signature Latte</div><div class="item-desc">Double shot espresso with perfectly steamed oat or whole milk, topped with micro-foam art.</div><div class="card-footer"><span class="item-price">₹320</span><button class="add-btn" onclick="addToCart(this)">+</button></div></div>
+      </div>
+      <div class="menu-card reveal">
+        <div class="menu-card-img"><img src="https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?w=500&q=80" alt="Nitro Cold Brew" loading="lazy"><span class="menu-badge">Summer Pick</span></div>
+        <div class="menu-card-body"><div class="item-name">Nitro Cold Brew</div><div class="item-desc">24-hour cold-steeped Colombian beans, nitrogen-infused for a silky, creamy texture.</div><div class="card-footer"><span class="item-price">₹380</span><button class="add-btn" onclick="addToCart(this)">+</button></div></div>
+      </div>
+      <div class="menu-card reveal">
+        <div class="menu-card-img"><img src="https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=500&q=80" alt="Classic Cappuccino" loading="lazy"></div>
+        <div class="menu-card-body"><div class="item-name">Classic Cappuccino</div><div class="item-desc">Equal thirds espresso, steamed milk and velvety foam. A timeless balance of bold and smooth.</div><div class="card-footer"><span class="item-price">₹280</span><button class="add-btn" onclick="addToCart(this)">+</button></div></div>
+      </div>
+      <div class="menu-card reveal">
+        <div class="menu-card-img"><img src="https://images.unsplash.com/photo-1534778101976-62847782c213?w=500&q=80" alt="Flat White" loading="lazy"></div>
+        <div class="menu-card-body"><div class="item-name">Flat White</div><div class="item-desc">Ristretto shots with velvety micro-foam. Stronger, richer and smoother than a latte.</div><div class="card-footer"><span class="item-price">₹300</span><button class="add-btn" onclick="addToCart(this)">+</button></div></div>
+      </div>
+      <div class="menu-card reveal">
+        <div class="menu-card-img"><img src="https://images.unsplash.com/photo-1548164501-94f04b4a61de?w=500&q=80" alt="Spiced Cortado" loading="lazy"></div>
+        <div class="menu-card-body"><div class="item-name">Spiced Cortado</div><div class="item-desc">Equal parts espresso and warm milk, kissed with cardamom and cinnamon. A weekend ritual.</div><div class="card-footer"><span class="item-price">₹260</span><button class="add-btn" onclick="addToCart(this)">+</button></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEA -->
+  <div class="menu-panel" id="tab-tea">
+    <div class="menu-grid">
+      <div class="menu-card reveal">
+        <div class="menu-card-img"><img src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=500&q=80" alt="Ceremonial Matcha" loading="lazy"><span class="menu-badge">Trending</span></div>
+        <div class="menu-card-body"><div class="item-name">Ceremonial Matcha</div><div class="item-desc">Grade A Japanese matcha whisked with oat milk. Earthy, creamy and perfectly balanced.</div><div class="card-footer"><span class="item-price">₹350</span><button class="add-btn" onclick="addToCart(this)">+</button></div></div>
+      </div>
+      <div class="menu-card reveal">
+        <div class="menu-card-img"><img src="https://images.unsplash.com/photo-1597318181409-cf64d0b5d8a2?w=500&q=80" alt="Masala Chai Latte" loading="lazy"></div>
+        <div class="menu-card-body"><div class="item-name">Masala Chai Latte</div><div class="item-desc">House-blended spice mix simmered with Assam tea and steamed milk. Warm and comforting.</div><div class="card-footer"><span class="item-price">₹220</span><button class="add-btn" onclick="addToCart(this)">+</button></div></div>
+      </div>
+      <div class="menu-card reveal">
+        <div class="menu-card-img"><img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=500&q=80" alt="Hibiscus Iced Tea" loading="lazy"></div>
+        <div class="menu-card-body"><div class="item-name">Hibiscus Iced Tea</div><div class="item-desc">Tangy hibiscus cold-brewed with dried rose and honey. Vibrant, floral and refreshing.</div><div class="card-footer"><span class="item-price">₹240</span><button class="add-btn" onclick="addToCart(this)">+</button></div></div>
+      </div>
+      <div class="menu-card reveal">
+        <div class="menu-card-img"><img src="https://images.unsplash.com/photo-1515823662972-da6a2e4d3002?w=500&q=80" alt="Turmeric Golden Milk" loading="lazy"></div>
+        <div class="menu-card-body"><div class="item-name">Turmeric Golden Milk</div><div class="item-desc">Warming blend of turmeric, ginger, black pepper and oat milk. Anti-inflammatory and delicious.</div><div class="card-footer"><span class="item-price">₹260</span><button class="add-btn" onclick="addToCart(this)">+</button></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOD -->
+  <div class="menu-panel" id="tab-food">
+    <div class="menu-grid">
+      <div class="menu-card reveal">
+        <div class="menu-card-img"><img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?w=500&q=80" alt="Smashed Avocado Toast" loading="lazy"><span class="menu-badge">Brunch Fav</span></div>
+        <div class="menu-card-body"><div class="item-name">Smashed Avocado Toast</div><div class="item-desc">Sourdough, smashed avocado, poached eggs, micro herbs, chilli flakes, lemon zest.</div><div class="card-footer"><span class="item-price">₹420</span><button class="add-btn" onclick="addToCart(this)">+</button></div></div>
+      </div>
+      <div class="menu-card reveal">
+        <div class="menu-card-img"><img src="https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=500&q=80" alt="Bircher Muesli Bowl" loading="lazy"></div>
+        <div class="menu-card-body"><div class="item-name">Bircher Muesli Bowl</div><div class="item-desc">Overnight oats soaked in apple juice, topped with seasonal berries, granola and honey.</div><div class="card-footer"><span class="item-price">₹360</span><button class="add-btn" onclick="addToCart(this)">+</button></div></div>
+      </div>
+      <div class="menu-card reveal">
+        <div class="menu-card-img"><img src="https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=500&q=80" alt="Shakshuka" loading="lazy"></div>
+        <div class="menu-card-body"><div class="item-name">Shakshuka</div><div class="item-desc">Baked eggs in spiced tomato sauce with feta, fresh herbs and warm sourdough.</div><div class="card-footer"><span class="item-price">₹480</span><button class="add-btn" onclick="addToCart(this)">+</button></div></div>
+      </div>
+      <div class="menu-card reveal">
+        <div class="menu-card-img"><img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&q=80" alt="Seasonal Grain Bowl" loading="lazy"></div>
+        <div class="menu-card-body"><div class="item-name">Seasonal Grain Bowl</div><div class="item-desc">Farro, roasted vegetables, tahini dressing, toasted seeds and pickled cabbage.</div><div class="card-footer"><span class="item-price">₹440</span><button class="add-btn" onclick="addToCart(this)">+</button></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASTRY -->
+  <div class="menu-panel" id="tab-pastry">
+    <div class="menu-grid">
+      <div class="menu-card reveal">
+        <div class="menu-card-img"><img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=500&q=80" alt="Butter Croissant" loading="lazy"><span class="menu-badge">Fresh Daily</span></div>
+        <div class="menu-card-body"><div class="item-name">Butter Croissant</div><div class="item-desc">72-hour laminated dough, 27 layers of French butter. Shatteringly flaky. Impossibly buttery.</div><div class="card-footer"><span class="item-price">₹180</span><button class="add-btn" onclick="addToCart(this)">+</button></div></div>
+      </div>
+      <div class="menu-card reveal">
+        <div class="menu-card-img"><img src="https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500&q=80" alt="Salted Caramel Brownie" loading="lazy"></div>
+        <div class="menu-card-body"><div class="item-name">Salted Caramel Brownie</div><div class="item-desc">Dark 70% chocolate brownie with a river of salted caramel running through the centre.</div><div class="card-footer"><span class="item-price">₹220</span><button class="add-btn" onclick="addToCart(this)">+</button></div></div>
+      </div>
+      <div class="menu-card reveal">
+        <div class="menu-card-img"><img src="https://images.unsplash.com/photo-1464305795204-6f5bbfc7fb81?w=500&q=80" alt="Seasonal Fruit Tart" loading="lazy"></div>
+        <div class="menu-card-body"><div class="item-name">Seasonal Fruit Tart</div><div class="item-desc">Buttery shortcrust, vanilla crème pâtissière, topped with whatever's freshest today.</div><div class="card-footer"><span class="item-price">₹280</span><button class="add-btn" onclick="addToCart(this)">+</button></div></div>
+      </div>
+      <div class="menu-card reveal">
+        <div class="menu-card-img"><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=500&q=80" alt="Cardamom Bun" loading="lazy"></div>
+        <div class="menu-card-body"><div class="item-name">Cardamom Bun</div><div class="item-desc">Nordic-inspired bun swirled with cardamom sugar, baked golden and dusted with pearl sugar.</div><div class="card-footer"><span class="item-price">₹190</span><button class="add-btn" onclick="addToCart(this)">+</button></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SPECIALS -->
+<section class="specials" id="specials">
+  <div class="specials-inner">
+    <div class="section-tag tag-light reveal">Limited today</div>
+    <h2 class="section-title title-light reveal">Chef's <em>Specials</em></h2>
+    <div class="specials-grid">
+      <div class="sp-featured reveal-left">
+        <div class="sp-featured-img">
+          <img src="https://images.unsplash.com/photo-1549931319-a545dcf3bc73?w=800&q=85" alt="Rose Cardamom Kouign-Amann" loading="lazy">
+        </div>
+        <div class="sp-body">
+          <div class="sp-label">⭑ Featured today</div>
+          <div class="sp-name">Rose &amp; Cardamom Kouign-Amann</div>
+          <div class="sp-desc">Our pastry chef's weekend creation: caramelised, flaky, perfumed with rose water and green cardamom. Only 12 made each morning.</div>
+          <div class="sp-price">₹340</div>
+        </div>
+      </div>
+      <div class="sp-small reveal">
+        <div>
+          <div class="sp-small-img"><img src="https://images.unsplash.com/photo-1541795795328-f073b763494e?w=400&q=80" alt="Mango Cold Brew Float" loading="lazy"></div>
+          <div class="sp-label">Drink special</div>
+          <div class="sp-small-name">Mango Cold Brew Float</div>
+          <div class="sp-small-desc">Cold brew with house mango syrup, topped with coconut cream. Pure summer in a glass.</div>
+        </div>
+        <div class="sp-price">₹380</div>
+      </div>
+      <div class="sp-small reveal">
+        <div>
+          <div class="sp-small-img"><img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400&q=80" alt="Ricotta Pancake Stack" loading="lazy"></div>
+          <div class="sp-label">Weekend brunch</div>
+          <div class="sp-small-name">Ricotta Pancake Stack</div>
+          <div class="sp-small-desc">Fluffy ricotta pancakes with whipped butter, seasonal compote and maple syrup.</div>
+        </div>
+        <div class="sp-price">₹520</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<div class="gallery-strip">
+  <div class="gallery-item"><img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=500&q=80" alt="Coffee" loading="lazy"></div>
+  <div class="gallery-item"><img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=500&q=80" alt="Barista" loading="lazy"></div>
+  <div class="gallery-item"><img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=500&q=80" alt="Café interior" loading="lazy"></div>
+  <div class="gallery-item"><img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=500&q=80" alt="Latte art" loading="lazy"></div>
+  <div class="gallery-item"><img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=500&q=80" alt="Pastries" loading="lazy"></div>
+</div>
+
+<!-- HOURS -->
+<div class="hours-bar">
+  <div class="hours-item reveal"><div class="hours-day">Mon – Fri</div><div class="hours-time">7:00 am – 9:00 pm</div></div>
+  <div class="hours-item reveal"><div class="hours-day">Saturday</div><div class="hours-time">8:00 am – 10:00 pm</div></div>
+  <div class="hours-item reveal"><div class="hours-day">Sunday</div><div class="hours-time">9:00 am – 8:00 pm</div></div>
+  <div class="hours-item reveal"><div class="hours-day">Location</div><div class="hours-time" style="font-size:.95rem">14 Gangapur Rd, Nashik</div></div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="testimonials">
+  <div class="testi-header">
+    <div class="section-tag reveal" style="justify-content:center">What people say</div>
+    <h2 class="section-title reveal" style="text-align:center">Loved by our <em>community</em></h2>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card reveal">
+      <p class="testi-text">"Best flat white in Nashik, hands down. The atmosphere is perfect for work or a quiet catch-up. I come here almost every morning now."</p>
+      <div class="testi-author">
+        <img class="testi-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&q=80" alt="Priya M" loading="lazy">
+        <div><div class="testi-name">Priya M.</div><div class="testi-stars">★★★★★</div></div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <p class="testi-text">"The croissants rival anything I've had in Paris. And the staff genuinely care about their craft. A hidden gem right here in Nashik."</p>
+      <div class="testi-author">
+        <img class="testi-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&q=80" alt="Rohan K" loading="lazy">
+        <div><div class="testi-name">Rohan K.</div><div class="testi-stars">★★★★★</div></div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <p class="testi-text">"Finally a café that takes coffee seriously. The Ethiopian espresso is extraordinary. My weekend brunches will never be the same!"</p>
+      <div class="testi-author">
+        <img class="testi-avatar" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&q=80" alt="Sneha R" loading="lazy">
+        <div><div class="testi-name">Sneha R.</div><div class="testi-stars">★★★★★</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESERVE -->
+<section class="reserve" id="reserve">
+  <div class="reserve-img reveal-left">
+    <img src="https://images.unsplash.com/photo-1559496417-e7f25cb247f3?w=900&q=85" alt="Beautiful café table setting" loading="lazy">
+  </div>
+  <div class="reserve-content">
+    <div class="section-tag reveal">Make a booking</div>
+    <h2 class="section-title reveal">Reserve your <em>table</em></h2>
+    <p class="body-text reveal">We keep a handful of tables for walk-ins, but booking ensures you get your favourite spot by the window.</p>
+    <form class="reserve-form reveal" onsubmit="handleReserve(event)">
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" placeholder="Arjun"></div>
+        <div class="form-group"><label>Last Name</label><input type="text" placeholder="Sharma"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Date</label><input type="date"></div>
+        <div class="form-group"><label>Time</label>
+          <select><option>9:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option><option>1:00 PM</option><option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option><option>6:00 PM</option><option>7:00 PM</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>Guests</label>
+        <select><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5+ guests</option></select>
+      </div>
+      <div class="form-group"><label>Special requests (optional)</label><input type="text" placeholder="Allergies, accessibility needs…"></div>
+      <button type="submit" class="btn-submit">Confirm Reservation</button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <span class="footer-logo">Brûl<span>ée</span></span>
+      <p class="footer-desc">A neighbourhood café built on curiosity, quality and community. We exist to make your day a little more beautiful.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Navigate</div>
+      <ul class="footer-links">
+        <li><a href="#about">Our Story</a></li><li><a href="#menu">Full Menu</a></li>
+        <li><a href="#specials">Daily Specials</a></li><li><a href="#testimonials">Reviews</a></li>
+        <li><a href="#reserve">Reservations</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Visit Us</div>
+      <ul class="footer-links">
+        <li><a href="#">14 Gangapur Road</a></li><li><a href="#">Nashik, MH 422005</a></li>
+        <li><a href="#">+91 98765 43210</a></li><li><a href="#">hello@brulee.cafe</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Follow</div>
+      <ul class="footer-links">
+        <li><a href="#">Instagram</a></li><li><a href="#">Facebook</a></li>
+        <li><a href="#">Zomato</a></li><li><a href="#">Google Maps</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Brûlée Café. All rights reserved.</span>
+    <span>Made with ♥ in Nashik</span>
+  </div>
+</footer>
+
+<div class="cart-indicator" id="cartIndicator">
+  <div class="cart-count" id="cartCount">0</div>
+  <span id="cartLabel">items in order</span>
+</div>
+
+<script>
+// Desktop custom cursor
+const isTouch=window.matchMedia('(hover:none)').matches;
+if(!isTouch){
+  const cursor=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+  let mx=-100,my=-100,rx=-100,ry=-100;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.transform=`translate(${mx-6}px,${my-6}px)`});
+  (function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.transform=`translate(${rx-18}px,${ry-18}px)`;requestAnimationFrame(loop)})();
+  document.querySelectorAll('a,button,.menu-card').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{ring.style.width='50px';ring.style.height='50px'});
+    el.addEventListener('mouseleave',()=>{ring.style.width='36px';ring.style.height='36px'});
+  });
+}
+
+// Nav scroll
+const nav=document.getElementById('mainNav');
+window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>60),{passive:true});
+
+// Hero image load
+setTimeout(()=>document.getElementById('heroImg').classList.add('loaded'),80);
+
+// Mobile hamburger
+const hbg=document.getElementById('hamburger'),mob=document.getElementById('mobileMenu');
+hbg.addEventListener('click',()=>{
+  hbg.classList.toggle('open');mob.classList.toggle('open');
+  document.body.style.overflow=mob.classList.contains('open')?'hidden':'';
+});
+mob.querySelectorAll('.m-link').forEach(a=>a.addEventListener('click',()=>{
+  hbg.classList.remove('open');mob.classList.remove('open');document.body.style.overflow='';
+}));
+
+// Scroll reveal
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('visible'),i*55);obs.unobserve(e.target)}});
+},{threshold:.08,rootMargin:'0px 0px -30px 0px'});
+document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el=>obs.observe(el));
+
+// Parallax (desktop only)
+if(!isTouch)window.addEventListener('scroll',()=>{
+  document.getElementById('heroImg').style.transform=`scale(1.05) translateY(${scrollY*.12}px)`;
+},{passive:true});
+
+// Menu tabs
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.menu-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    const panel=document.getElementById('tab-'+btn.dataset.tab);
+    panel.classList.add('active');
+    panel.querySelectorAll('.reveal').forEach((el,i)=>{el.classList.remove('visible');setTimeout(()=>el.classList.add('visible'),i*70+40)});
+  });
+});
+
+// Cart
+let count=0;
+const cartEl=document.getElementById('cartIndicator'),countEl=document.getElementById('cartCount'),labelEl=document.getElementById('cartLabel');
+function addToCart(btn){
+  count++;countEl.textContent=count;labelEl.textContent=count===1?'item in order':'items in order';
+  cartEl.classList.add('visible');btn.textContent='✓';btn.style.background='var(--sage)';
+  setTimeout(()=>{btn.textContent='+';btn.style.background=''},1600);
+}
+
+// Reservation
+function handleReserve(e){
+  e.preventDefault();const btn=e.target.querySelector('.btn-submit');
+  btn.textContent='✓ Reservation Confirmed!';btn.style.background='var(--sage)';
+  setTimeout(()=>{btn.textContent='Confirm Reservation';btn.style.background=''},3000);
+}
+</script>
+</body>
+</html>
